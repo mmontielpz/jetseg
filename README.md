@@ -7,6 +7,8 @@
 
 [Miguel Lopez-Montiel](https://github.com/mmontielpz), Daniel Alejandro Lopez, Oscar Montiel
 
+**arXiv preprint (2023). Originally submitted to NeurIPS 2023 (not accepted).**
+
 [Paper](https://arxiv.org/abs/2305.11419) · [PDF](https://arxiv.org/pdf/2305.11419) · [DOI](https://doi.org/10.48550/arXiv.2305.11419)
 
 ## Overview
@@ -29,8 +31,6 @@ The model implementation is available in [modules/model.py](modules/model.py), w
 
 The [2023 preprint](https://arxiv.org/abs/2305.11419) reports up to 2× inference speed relative to selected comparison models on NVIDIA Titan RTX and Jetson Xavier under the paper's experimental conditions. Consult the paper for the exact comparisons, configurations and accuracy–efficiency trade-offs.
 
-These are historical reported results, not newly reproduced measurements.
-
 ## Getting started
 
 This repository preserves the original research implementation. The historical Conda environment is provided in [config/nips23.yml](config/nips23.yml) and includes Python 3.8.16, PyTorch 2.0.0 and torchvision 0.15.1. The scripts use CUDA.
@@ -42,7 +42,7 @@ conda env create -f config/nips23.yml
 conda activate nips2023
 ```
 
-The environment export contains Linux-specific package pins and an original machine-specific prefix. Review or remove that prefix if necessary. Embedded ARM64 systems may require platform-specific PyTorch packages. Installation has not been revalidated against current dependencies.
+The environment export contains Linux-specific package pins and an original machine-specific prefix. Review or remove that prefix if necessary. Embedded ARM64 systems may require platform-specific PyTorch packages.
 
 ### Dataset
 
@@ -73,7 +73,7 @@ python test.py --help
 python eval.py --dataset_name camvid --jsc 0 --jsm 3
 ```
 
-Evaluation requires a matching trained checkpoint. Use trusted checkpoints only. These commands reflect the source interface; they have not been executed as part of this documentation update.
+Evaluation requires a matching trained checkpoint. Use trusted checkpoints only.
 
 ### Performance profiling
 
@@ -94,13 +94,6 @@ The profiler records inference latency, FPS, computational operations, parameter
 | [py/](py/) | Training, testing, evaluation and performance scripts |
 | [nb/](nb/) | Research notebooks |
 | [sh/](sh/) | Original experiment orchestration scripts |
-
-## Reproducibility status
-
-- Original source code and environment specification are available.
-- Dataset files and pretrained checkpoints are not included in the inspected repository tree.
-- Modern dependency compatibility and end-to-end reproduction remain unverified.
-- For comparisons, record the commit, hardware, software versions, input dimensions and benchmark settings.
 
 ## Citation
 

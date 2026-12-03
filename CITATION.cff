@@ -1,0 +1,46 @@
+cff-version: 1.2.0
+message: "If you use JetSeg in your research, please cite the arXiv preprint below."
+title: "JetSeg: Efficient Real-Time Semantic Segmentation Model for Low-Power GPU-Embedded Systems"
+type: software
+authors:
+  - family-names: "Lopez-Montiel"
+    given-names: "Miguel"
+    affiliation: "Instituto Politécnico Nacional (CITEDI-IPN)"
+  - family-names: "Lopez"
+    given-names: "Daniel Alejandro"
+    affiliation: "Instituto Politécnico Nacional (CITEDI-IPN)"
+  - family-names: "Montiel"
+    given-names: "Oscar"
+    affiliation: "Instituto Politécnico Nacional (CITEDI-IPN)"
+repository-code: "https://github.com/mmontielpz/jetseg"
+url: "https://arxiv.org/abs/2305.11419"
+doi: "10.48550/arXiv.2305.11419"
+date-released: "2023-05-19"
+license: "CC-BY-SA-4.0"
+keywords:
+  - "computer-vision"
+  - "semantic-segmentation"
+  - "real-time"
+  - "efficient-deep-learning"
+  - "edge-ai"
+  - "embedded-systems"
+  - "pytorch"
+  - "nvidia-jetson"
+preferred-citation:
+  type: article
+  title: "JetSeg: Efficient Real-Time Semantic Segmentation Model for Low-Power GPU-Embedded Systems"
+  authors:
+    - family-names: "Lopez-Montiel"
+      given-names: "Miguel"
+      affiliation: "Instituto Politécnico Nacional (CITEDI-IPN)"
+    - family-names: "Lopez"
+      given-names: "Daniel Alejandro"
+      affiliation: "Instituto Politécnico Nacional (CITEDI-IPN)"
+    - family-names: "Montiel"
+      given-names: "Oscar"
+      affiliation: "Instituto Politécnico Nacional (CITEDI-IPN)"
+  year: 2023
+  month: 5
+  journal: "arXiv preprint arXiv:2305.11419"
+  doi: "10.48550/arXiv.2305.11419"
+  url: "https://arxiv.org/abs/2305.11419"

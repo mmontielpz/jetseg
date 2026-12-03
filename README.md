@@ -3,37 +3,72 @@
 **Efficient Real-Time Semantic Segmentation Model for Low-Power GPU-Embedded Systems**
 
 [![arXiv](https://img.shields.io/badge/arXiv-2305.11419-b31b1b.svg)](https://arxiv.org/abs/2305.11419)
-[![License: CC BY-SA 4.0](https://img.shields.io/badge/License-CC%20BY--SA%204.0-blue.svg)](LICENSE)
+[![DOI](https://img.shields.io/badge/DOI-10.48550%2FarXiv.2305.11419-blue.svg)](https://doi.org/10.48550/arXiv.2305.11419)
+[![License: CC BY-SA 4.0](https://img.shields.io/badge/License-CC%20BY--SA%204.0-lightgrey.svg)](LICENSE)
 
 [Miguel Lopez-Montiel](https://github.com/mmontielpz), Daniel Alejandro Lopez, Oscar Montiel
 
-**arXiv preprint (2023). Originally submitted to NeurIPS 2023 (not accepted).**
+*Department of Intelligent Systems, Instituto Politécnico Nacional (CITEDI-IPN)*
 
-[Paper](https://arxiv.org/abs/2305.11419) · [PDF](https://arxiv.org/pdf/2305.11419) · [DOI](https://doi.org/10.48550/arXiv.2305.11419)
+**Status:** Historical research implementation (2023). **arXiv preprint** — originally submitted to NeurIPS 2023 (not accepted).
 
-## Overview
+[Paper (arXiv)](https://arxiv.org/abs/2305.11419) · [PDF](https://arxiv.org/pdf/2305.11419) · [DOI](https://doi.org/10.48550/arXiv.2305.11419) · [Citation](CITATION.cff)
 
-JetSeg is a PyTorch research implementation of an efficient semantic segmentation architecture designed for resource-constrained GPU platforms. It investigates the trade-offs between segmentation accuracy, computational complexity, memory consumption, and inference speed.
+---
 
-## Architecture
+<p align="center">
+  <img src="assets/jetseg-architecture.png" alt="JetSeg encoder-decoder architecture (Figure 1, arXiv:2305.11419)" width="100%">
+</p>
+<p align="center">
+  <em>Figure 1 from <a href="https://arxiv.org/abs/2305.11419">arXiv:2305.11419</a>: JetSeg encoder–decoder architecture combining the 4-stage JetNet encoder (S0–S3) with an adapted RegSeg decoder.</em>
+</p>
 
-| Component | Role |
+## Research Motivation
+
+Real-time semantic segmentation for autonomous driving and robotics requires balancing pixel-level accuracy against strict latency, compute, and memory budgets. Many high-accuracy segmentation networks rely on workstation-class GPUs and exceed the memory and power envelope of embedded edge accelerators. JetSeg investigates an encoder–decoder design tailored for low-power GPU-embedded systems (such as NVIDIA Jetson devices) without post-training model compression, pretraining, or data augmentation.
+
+## Scientific Contributions
+
+JetSeg ([modules/model.py](modules/model.py)) pairs a lightweight encoder (**JetNet**) with an adapted **RegSeg** decoder and introduces four architectural and training components:
+
+| Component | Implementation | Role in Paper (`arXiv:2305.11419`) |
+| --- | --- | --- |
+| **JetNet** | [modules/encoder.py](modules/encoder.py) | 4-stage encoder (`S0`–`S3`) built from configurable `JetBlock` units with stage-specific attention (`CBAM` in `S0`–`S1`, `SAM` in `S2`, `ECAM` in `S3`). |
+| **JetBlock** | [modules/block.py](modules/block.py) | Lightweight residual extraction unit combining grouped `1×1` pointwise convolutions (`GPConv`), Batch Normalization, lightweight activations (`REU` / `TanhExp`), channel shuffle, `JetConv`, and attention. |
+| **JetConv** | [modules/block.py](modules/block.py) | Combinated Dilated Depthwise Convolution (`CDDC`) pairing dilated asymmetric convolutions (`3×1+1×3`, `5×1+1×5`, `7×1+1×7`) with non-asymmetric depthwise convolutions (`3×3`, `5×5`, `7×7`), additive/concatenative fusion, and `GPConv`. |
+| **Adapted RegSeg Decoder** | [modules/decoder.py](modules/decoder.py), [modules/heads.py](modules/heads.py) | Multi-stage upsampling decoder fusing `S1`–`S3` encoder feature maps into dense segmentation predictions. |
+| **JetLoss** | [modules/loss.py](modules/loss.py) | Composite segmentation loss (`R_loss + P_loss + B_loss`) combining Precision, Recall, and IoUB terms with class-balanced pixel-count weights. |
+
+## Paper-Reported Results
+
+> **Verification Note:** The figures below are **paper-reported results** from [arXiv:2305.11419](https://arxiv.org/abs/2305.11419) (Section 3, Table 1) on the **CamVid** dataset. They have **not** been independently reproduced in this archival repository update, and pretrained checkpoints are not included in this repository.
+
+| Model | Input Size | Pretrained | Data Aug | Model Opt | FLOPs (G) | Reported FPS (Workstation) |
+| --- | --- | :---: | :---: | :---: | ---: | ---: |
+| LinkNet | `640 × 360` | No | No | No | `21.2` | — |
+| CGNet | `480 × 360` | No | Yes | No | `6.0` | — |
+| MFENet | Original | Yes | Yes | No | `12.5` | — |
+| DSANet | `480 × 360` | No | Yes | No | `37.4` | `75.3` |
+| **JetSeg (Ours)** | **`512 × 512`** | **No** | **No** | **No** | **`1.125`** | **`158`** |
+
+- **Embedded GPU evaluation (paper-reported):** On **NVIDIA Jetson AGX Xavier**, Section 3 reports **`39.9 FPS`** at `1.125 GFLOPs` (Section 4 Discussion also cites `148 FPS` on Titan RTX and `39.1 FPS` on Jetson AGX across configurations). The paper additionally reports successful execution on **NVIDIA Jetson Nano 4GB**.
+- **Scope note:** Table 1 of the 2023 preprint reports efficiency metrics (parameters, FLOPs, FPS) and omits a comparative numeric mIoU column; consult the [preprint PDF](https://arxiv.org/pdf/2305.11419) for full experimental discussion and comparison caveats.
+
+## Hardware & Experimental Context
+
+The original 2023 experiments were conducted with PyTorch in Docker containers across three target platforms:
+
+| Platform | Paper-Reported Environment |
 | --- | --- |
-| JetNet | Lightweight encoder designed for embedded GPU execution |
-| JetBlock | Efficient feature extraction block |
-| JetConv | Combines asymmetric, conventional and depthwise-dilated convolutions |
-| RegSeg | Adapted decoder for semantic segmentation |
-| JetLoss | Combines precision, recall and IoU-based loss terms |
+| **Workstation** | NVIDIA TITAN RTX GPU, PyTorch (Conda export in [config/nips23.yml](config/nips23.yml): Python `3.8.16`, PyTorch `2.0.0`, torchvision `0.15.1`) |
+| **NVIDIA Jetson AGX Xavier** | JetPack `5.0.2`, NGC container `nvcr.io/nvidia/l4t-ml:r35.1.0-py3` |
+| **NVIDIA Jetson Nano 4GB** | JetPack `4.6.1`, NGC container `nvcr.io/nvidia/l4t-ml:r32.7.1-py3` |
 
-The model implementation is available in [modules/model.py](modules/model.py), with encoder and decoder implementations in [modules/encoder.py](modules/encoder.py) and [modules/decoder.py](modules/decoder.py).
+- **Dataset protocol (paper-reported):** CamVid (`701` frames, `32` classes), split into `367` training, `101` validation, and `233` test frames (`512 × 512` input, trained from scratch for `15` epochs without pretraining, augmentation, or compression).
 
-## Research results
+## Installation & Usage
 
-The [2023 preprint](https://arxiv.org/abs/2305.11419) reports up to 2× inference speed relative to selected comparison models on NVIDIA Titan RTX and Jetson Xavier under the paper's experimental conditions. Consult the paper for the exact comparisons, configurations and accuracy–efficiency trade-offs.
-
-## Getting started
-
-This repository preserves the original research implementation. The historical Conda environment is provided in [config/nips23.yml](config/nips23.yml) and includes Python 3.8.16, PyTorch 2.0.0 and torchvision 0.15.1. The scripts use CUDA.
+This repository preserves the original 2023 PyTorch research implementation as an archival codebase. The scripts require **CUDA**.
 
 ```bash
 git clone https://github.com/mmontielpz/jetseg.git
@@ -42,11 +77,11 @@ conda env create -f config/nips23.yml
 conda activate nips2023
 ```
 
-The environment export contains Linux-specific package pins and an original machine-specific prefix. Review or remove that prefix if necessary. Embedded ARM64 systems may require platform-specific PyTorch packages.
+> **Environment limitations:** [config/nips23.yml](config/nips23.yml) contains Linux-specific package pins and an original machine-specific `prefix:` line — remove or edit that prefix before creating the environment. ARM64 Jetson boards require platform-specific PyTorch/L4T builds (such as NVIDIA NGC `l4t-ml` containers).
 
-### Dataset
+### Dataset Preparation
 
-The implemented dataset loader supports CamVid. Prepare the dataset separately in the following structure:
+The implemented loader supports **CamVid** (`Cityscapes` is a placeholder in [modules/dataset.py](modules/dataset.py)). Prepare CamVid externally using the directory layout below:
 
 ```text
 data/camvid/
@@ -59,11 +94,11 @@ data/camvid/
   test_labels/
 ```
 
-The loader expects corresponding masks with an `_L` suffix before the file extension. See [modules/dataset.py](modules/dataset.py) and [modules/mltools.py](modules/mltools.py). Cityscapes is a placeholder in the current loader.
+Mask files must include an `_L` suffix before the file extension (see [modules/dataset.py](modules/dataset.py) and [modules/mltools.py](modules/mltools.py)).
 
-### Training and evaluation
+### Training & Evaluation
 
-Run scripts from the `py/` directory because the original path helpers resolve data and output paths relative to the working directory's parent.
+Run Python entry points from the `py/` directory so the original path helpers resolve `data/`, `train/`, and `results/` relative to the repository root:
 
 ```bash
 mkdir -p train results
@@ -73,31 +108,32 @@ python test.py --help
 python eval.py --dataset_name camvid --jsc 0 --jsm 3
 ```
 
-Evaluation requires a matching trained checkpoint. Use trusted checkpoints only.
+Evaluation requires a matching trained checkpoint (not bundled here). Load trusted checkpoints only.
 
-### Performance profiling
+### Performance Profiling
 
-From the same `py/` directory:
+From the `py/` directory:
 
 ```bash
 python perf.py --jsc 0 --jsm 3 --platform_name xavier --img_size 512 256
 ```
 
-The profiler records inference latency, FPS, computational operations, parameter counts and memory-related metrics. The platform name is a reporting label; set it to the hardware actually used. This script constructs a model without loading a trained checkpoint and is not an accuracy evaluation.
+The profiler instantiates the architecture without loading a trained checkpoint and records latency, FPS, FLOPs, parameter counts, and memory-related metrics. `--platform_name` is a reporting label; set it to match the hardware under test.
 
-## Repository structure
+## Repository Navigation
 
-| Path | Contents |
+| Path | Description |
 | --- | --- |
-| [config/](config/) | Architecture configuration and historical environment |
-| [modules/](modules/) | Model, data loading, losses, metrics and profiling |
-| [py/](py/) | Training, testing, evaluation and performance scripts |
-| [nb/](nb/) | Research notebooks |
-| [sh/](sh/) | Original experiment orchestration scripts |
+| [assets/](assets/) | Original architecture figure extracted from `arXiv:2305.11419` (`jetseg-architecture.png`) and repository social preview (`social-preview.png`) |
+| [config/](config/) | Architecture configurations ([config/arch_cfg.py](config/arch_cfg.py)), profiler hooks ([config/hooks.py](config/hooks.py)), and historical Conda environment ([config/nips23.yml](config/nips23.yml)) |
+| [modules/](modules/) | Core PyTorch model (`model.py`, `encoder.py`, `decoder.py`, `block.py`, `heads.py`), custom activations (`afunc.py`), `JetLoss` (`loss.py`), CamVid dataset loader, metrics, and profiler |
+| [py/](py/) | CLI scripts for training (`train.py`), testing (`test.py`), evaluation (`eval.py`), and profiling (`perf.py`) |
+| [nb/](nb/) | Original exploratory research notebooks (`train.ipynb`, `test.ipynb`, `sandbox.ipynb`) |
+| [sh/](sh/) | Original experiment shell scripts (`run_experiment.sh`, `run_multi-gpus.sh`) |
 
 ## Citation
 
-If you use JetSeg in your research, please cite:
+If you reference JetSeg in your work, please cite the arXiv preprint (also available in machine-readable [CITATION.cff](CITATION.cff)):
 
 ```bibtex
 @article{lopezmontiel2023jetseg,
